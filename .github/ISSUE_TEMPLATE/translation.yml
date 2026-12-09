@@ -1,0 +1,21 @@
+name: Translation fix
+description: A phrase in your language is wrong or sounds odd
+labels: [translation]
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      placeholder: German
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What to change
+      description: The current text and your suggested text. You can also edit src/Lang.cpp directly and open a pull request.
+      placeholder: |
+        Now: ...
+        Better: ...
+    validations:
+      required: true

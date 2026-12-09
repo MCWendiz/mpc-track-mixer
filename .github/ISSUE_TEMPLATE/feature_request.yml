@@ -1,0 +1,11 @@
+name: Idea or feature request
+description: Suggest something new
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What you would like Track Mixer to do, and in which situation it would help.
+    validations:
+      required: true

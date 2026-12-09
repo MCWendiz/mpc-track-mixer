@@ -21,7 +21,7 @@ $bat = @"
 call "$vs\VC\Auxiliary\Build\vcvarsall.bat" x64 >nul || exit /b 1
 cd /d "$root\setup"
 rc /nologo /fo "$obj\setup.res" setup.rc || exit /b 1
-cl /nologo /O2 /MT /EHsc /std:c++17 /W3 /utf-8 /DUNICODE /D_UNICODE /DNOMINMAX /Fo"$obj\\" setup.cpp "$obj\setup.res" /Fe"$exe" /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib ole32.lib advapi32.lib || exit /b 1
+cl /nologo /O2 /MT /EHsc /std:c++17 /W3 /utf-8 /DUNICODE /D_UNICODE /DNOMINMAX /Fo"$obj\\" setup.cpp ..\src\Lang.cpp "$obj\setup.res" /Fe"$exe" /link /SUBSYSTEM:WINDOWS user32.lib shell32.lib ole32.lib advapi32.lib || exit /b 1
 "@
 $bat | Set-Content "$obj\build-setup.cmd" -Encoding ASCII
 cmd /c "`"$obj\build-setup.cmd`"" | Out-Host

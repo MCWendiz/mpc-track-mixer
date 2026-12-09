@@ -1,0 +1,38 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: input
+    id: mpc
+    attributes:
+      label: MPC-HC version
+      description: Help → About. Say whether it is 64-bit or 32-bit.
+      placeholder: 2.5.4, 64-bit
+    validations:
+      required: true
+  - type: input
+    id: lav
+    attributes:
+      label: LAV Filters
+      description: Where they come from, if you know.
+      placeholder: K-Lite Codec Pack 19.x / standalone install / none
+  - type: input
+    id: file
+    attributes:
+      label: File
+      description: Container, audio codec and number of audio tracks.
+      placeholder: MP4, AAC, 2 tracks (NVIDIA recording)
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: |
+        Start MPC-HC with TRACKMIXER_LOG set (see CONTRIBUTING.md), reproduce the problem and paste the log or attach the file.
+      render: text

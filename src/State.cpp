@@ -5,50 +5,6 @@
 #include <cmath>
 #include <cwctype>
 
-// ================================================================ strings
-static const Strings kRu = {
-    L"Настройки…",
-    { L"Выкл", L"Смешивать все", L"Смешивать выбранные" },
-    L"Дорожка %d",
-    L"Track Mixer — настройки",
-    L"Сейчас ничего не открыто",
-    L"В этом файле одна звуковая дорожка",
-    L"Режим",
-    L"Дорожки",
-    L"Папки",
-    L"+ Добавить папку",
-    L"Можно перетащить папку сюда из проводника",
-    L"Если файла и его папки нет в списке, включается последний выбранный режим.",
-    L"Папок пока нет",
-    L"Режим для папки",
-    L"Убрать",
-    L"Колёсико — шаг 5 %, двойной клик — 100 %",
-};
-static const Strings kEn = {
-    L"Settings…",
-    { L"Off", L"Mix all", L"Mix selected" },
-    L"Track %d",
-    L"Track Mixer — settings",
-    L"Nothing is playing",
-    L"This file has one audio track",
-    L"Mode",
-    L"Tracks",
-    L"Folders",
-    L"+ Add folder",
-    L"You can drop a folder here from Explorer",
-    L"Files outside the listed folders use the last selected mode.",
-    L"No folders yet",
-    L"Mode for folder",
-    L"Remove",
-    L"Wheel: 5 % steps, double-click: 100 %",
-};
-
-const Strings& S()
-{
-    static const Strings* s = (PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN) ? &kRu : &kEn;
-    return *s;
-}
-
 // ================================================================ path helpers
 std::wstring NormalizeDir(const std::wstring& path)
 {

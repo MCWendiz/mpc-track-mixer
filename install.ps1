@@ -1,6 +1,5 @@
-﻿# Installs Track Mixer for MPC-HC: copies the filter to %LOCALAPPDATA%\MPC Track Mixer and adds it to
+# Installs Track Mixer for MPC-HC: copies the filter to %LOCALAPPDATA%\MPC Track Mixer and adds it to
 # MPC-HC's External Filters as "Prefer" (64-bit MPC-HC, and 32-bit if it has been used on this PC).
-# Устанавливает Track Mixer для MPC-HC.
 $ErrorActionPreference = 'Stop'
 
 function Find-Filter($arch) {
@@ -13,7 +12,7 @@ function Find-Filter($arch) {
 # MPC-HC rewrites its settings when it exits, so it has to be closed first
 $names = 'mpc-hc64', 'mpc-hc'
 if (Get-Process $names -ErrorAction SilentlyContinue) {
-    Write-Host 'Закройте MPC-HC, установка продолжится сама... / Close MPC-HC to continue...' -ForegroundColor Yellow
+    Write-Host 'Please close MPC-HC; the installation continues by itself...' -ForegroundColor Yellow
     while (Get-Process $names -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 500 }
 }
 
@@ -66,7 +65,6 @@ foreach ($arch in 'x64', 'x86') {
 $old = Join-Path $dir 'TrackMixer.ax'
 if ($done -and (Test-Path $old)) { Remove-Item $old -Force -ErrorAction SilentlyContinue }
 
-if (-not $done) { throw 'TrackMixer.ax не найден рядом со скриптом / not found next to this script' }
+if (-not $done) { throw 'TrackMixer.ax was not found next to this script' }
 Write-Host ''
-Write-Host 'Готово. В MPC-HC: Воспроизведение -> Фильтры -> Track Mixer.' -ForegroundColor Green
 Write-Host 'Done. In MPC-HC: Play -> Filters -> Track Mixer.' -ForegroundColor Green

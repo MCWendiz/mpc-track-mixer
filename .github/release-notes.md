@@ -1,19 +1,12 @@
-Плагин для MPC-HC: воспроизводит сразу несколько звуковых дорожек файла (например, игра + микрофон из записи NVIDIA/OBS), с отдельной громкостью для каждой.
+A plugin for MPC-HC that plays several audio tracks of a file at once, each with its own volume. The typical case is game sound plus microphone in NVIDIA or OBS recordings.
 
-### Установка
-**В один клик:** скачайте `…-Setup.exe` ниже и запустите. MPC-HC должен быть закрыт, права администратора не нужны. В конце появится окно «MPC Track Mixer установлен».
-Файл не подписан, поэтому Windows может показать «Windows защитила ваш компьютер» — нажмите *Подробнее → Выполнить в любом случае*.
-Удаление: *Параметры → Приложения → Установленные приложения → MPC Track Mixer*.
+### Install
+**One click:** download the `-Setup.exe` below and run it. Close MPC-HC first; no administrator rights are needed. It ends with a "MPC Track Mixer is installed" message.
+The file is not code-signed, so Windows may show "Windows protected your PC". Click *More info → Run anyway*.
+To remove it: *Settings → Apps → Installed apps → MPC Track Mixer*.
 
-**Вручную:** архив `.zip` — фильтры x64 и x86, инструкция `INSTALL.txt` и скрипты `install.cmd` / `uninstall.cmd`, которые можно прочитать перед запуском.
+**Manual:** the `.zip` has the x64 and x86 filters, `INSTALL.txt`, and short `install.cmd` / `uninstall.cmd` scripts you can read before running.
 
-Дальше в MPC-HC: *Воспроизведение → Фильтры → Track Mixer → Смешивать все*. Нужны LAV Filters (в K-Lite они уже есть).
+Then in MPC-HC: *Play → Filters → Track Mixer → Mix all*. Needs LAV Filters (K-Lite Codec Pack includes them).
 
----
-
-A plugin for MPC-HC that plays several audio tracks of a file at once (e.g. game + mic from an NVIDIA/OBS recording), each with its own volume.
-
-**One click:** download `…-Setup.exe` below and run it (close MPC-HC first, no admin rights needed). It confirms with a message box. The file is unsigned, so SmartScreen may ask: *More info → Run anyway*. Remove it in *Settings → Apps → Installed apps*.
-**Manual:** the `.zip` has both filters, `INSTALL.txt` and readable `install.cmd` / `uninstall.cmd` scripts.
-
-Then in MPC-HC: *Play → Filters → Track Mixer → Mix all*. Needs LAV Filters (included in K-Lite).
+The interface follows MPC-HC's language: 44 languages, the same ones MPC-HC is translated into.

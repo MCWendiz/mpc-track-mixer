@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "setup.h"
+#include "..\\src\\Lang.h"
 
 static const wchar_t* kTitle = L"MPC Track Mixer";
 static const wchar_t* kClsid = L"{6FB109A4-A059-4983-BFAE-E061DC0A5A3E}";
@@ -16,8 +17,8 @@ static const wchar_t* kUninstall = L"Software\\Microsoft\\Windows\\CurrentVersio
 
 static bool g_silent;   // /silent: no windows, the exit code tells the result
 
-static bool Ru() { return PRIMARYLANGID(GetUserDefaultUILanguage()) == LANG_RUSSIAN; }
-static const wchar_t* T(const wchar_t* ru, const wchar_t* en) { return Ru() ? ru : en; }
+// messages follow MPC-HC's interface language, like the plugin itself
+static const Strings& S() { return CurrentLanguage().s; }
 static int Box(const std::wstring& text, UINT flags)
 {
     if (g_silent) {
@@ -27,6 +28,7 @@ static int Box(const std::wstring& text, UINT flags)
         default: return IDOK;
         }
     }
+    if (CurrentLanguage().rtl) flags |= MB_RTLREADING | MB_RIGHT;
     return MessageBoxW(nullptr, text.c_str(), kTitle, flags | MB_SETFOREGROUND);
 }
 
@@ -46,7 +48,7 @@ static bool MpcRunning()
 static bool MpcClosed()
 {
     while (MpcRunning())
-        if (Box(T(L"Закройте MPC-HC и нажмите «Повторить».", L"Please close MPC-HC and press Retry."), MB_RETRYCANCEL | MB_ICONWARNING) != IDRETRY)
+        if (Box(S().closeMpc, MB_RETRYCANCEL | MB_ICONWARNING) != IDRETRY)
             return false;
     return true;
 }
@@ -190,11 +192,11 @@ static int Install()
         const std::wstring sub = dir + L"\\" + a.name, ax = sub + L"\\TrackMixer.ax";
         CreateDirectoryW(sub.c_str(), nullptr);
         if (!SaveResource(a.res, ax)) {
-            Box(std::wstring(T(L"Не удалось записать файл:\n", L"Could not write:\n")) + ax, MB_OK | MB_ICONERROR);
+            Box(std::wstring(S().writeFailed) + L"\n" + ax, MB_OK | MB_ICONERROR);
             return 1;
         }
         if (!AddFilter(base, ax)) {
-            Box(T(L"Не удалось изменить настройки MPC-HC.", L"Could not change MPC-HC's settings."), MB_OK | MB_ICONERROR);
+            Box(S().regFailed, MB_OK | MB_ICONERROR);
             return 1;
         }
         done++;
@@ -220,19 +222,17 @@ static int Install()
         RegCloseKey(k);
     }
 
-    Box(T(L"MPC Track Mixer " TM_SETUP_VERSION L" установлен.\n\n"
-          L"Откройте видео в MPC-HC и выберите режим:\nВоспроизведение → Фильтры → Track Mixer.",
-          L"MPC Track Mixer " TM_SETUP_VERSION L" is installed.\n\n"
-          L"Open a video in MPC-HC and pick a mode:\nPlay → Filters → Track Mixer."),
-        MB_OK | MB_ICONINFORMATION);
+    const Language& lang = CurrentLanguage();
+    wchar_t msg[256];
+    swprintf_s(msg, lang.s.installed, TM_SETUP_VERSION);
+    const wchar_t* arrow = lang.rtl ? L" ← " : L" → ";   // menu path reads right to left in Arabic and Hebrew
+    Box(std::wstring(msg) + L"\n\n" + lang.s.howTo + L"\n" + lang.menuPlay + arrow + lang.menuFilters + arrow + L"Track Mixer", MB_OK | MB_ICONINFORMATION);
     return 0;
 }
 
 static int Uninstall()
 {
-    if (Box(T(L"Удалить MPC Track Mixer?\nНастройки плагина (папки, громкости дорожек) тоже будут удалены.",
-              L"Remove MPC Track Mixer?\nIts settings (folders, track volumes) are removed too."),
-            MB_YESNO | MB_ICONQUESTION) != IDYES)
+    if (Box(S().removeAsk, MB_YESNO | MB_ICONQUESTION) != IDYES)
         return 1;
     if (!MpcClosed()) return 1;
     RemoveFilter(std::wstring(kFilters) + L"\\x64");
@@ -255,7 +255,7 @@ static int Uninstall()
             CloseHandle(pi.hProcess);
         }
     }
-    Box(T(L"MPC Track Mixer удалён.", L"MPC Track Mixer has been removed."), MB_OK | MB_ICONINFORMATION);
+    Box(S().removed, MB_OK | MB_ICONINFORMATION);
     return 0;
 }
 

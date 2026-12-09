@@ -1,12 +1,11 @@
-﻿# Removes Track Mixer from MPC-HC's External Filters and deletes the installed filter.
+# Removes Track Mixer from MPC-HC's External Filters and deletes the installed filter.
 # -RemoveSettings also deletes its settings (modes per folder, volumes per track name).
-# Удаляет Track Mixer из MPC-HC.
 param([switch]$RemoveSettings)
 $ErrorActionPreference = 'Stop'
 
 $names = 'mpc-hc64', 'mpc-hc'
 if (Get-Process $names -ErrorAction SilentlyContinue) {
-    Write-Host 'Закройте MPC-HC, удаление продолжится само... / Close MPC-HC to continue...' -ForegroundColor Yellow
+    Write-Host 'Please close MPC-HC; the removal continues by itself...' -ForegroundColor Yellow
     while (Get-Process $names -ErrorAction SilentlyContinue) { Start-Sleep -Milliseconds 500 }
 }
 
@@ -29,4 +28,4 @@ foreach ($arch in 'x64', 'x86') {
 $dir = Join-Path $env:LOCALAPPDATA 'MPC Track Mixer'
 if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
 if ($RemoveSettings -and (Test-Path 'HKCU:\Software\MPC Track Mixer')) { Remove-Item 'HKCU:\Software\MPC Track Mixer' -Recurse }
-Write-Host 'Track Mixer удалён / removed.' -ForegroundColor Green
+Write-Host 'Track Mixer has been removed.' -ForegroundColor Green

@@ -1,0 +1,27 @@
+# Builds the filters and the setup for every change merged into main and keeps them as a downloadable artifact.
+# There is deliberately no pull_request trigger: nothing from a pull request is built before it is merged.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        shell: pwsh
+        run: ./make-release.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mpc-track-mixer-${{ github.sha }}
+          path: dist/*
+          retention-days: 30

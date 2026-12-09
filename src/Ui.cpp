@@ -109,10 +109,18 @@ void Text(Graphics& g, const std::wstring& s, const Font& f, RectF r, const Colo
           StringTrimming trim = StringTrimmingEllipsisCharacter, bool wrap = false)
 {
     StringFormat sf;
+    INT flags = wrap ? 0 : StringFormatFlagsNoWrap;
+    if (CurrentLanguage().rtl) {
+        // Arabic and Hebrew read right to left (so punctuation and numbers land where they belong),
+        // while the layout itself stays left-aligned: in that direction "far" is the left edge
+        flags |= StringFormatFlagsDirectionRightToLeft;
+        if (h == StringAlignmentNear) h = StringAlignmentFar;
+        else if (h == StringAlignmentFar) h = StringAlignmentNear;
+    }
     sf.SetAlignment(h);
     sf.SetLineAlignment(wrap ? StringAlignmentNear : StringAlignmentCenter);
     sf.SetTrimming(trim);
-    if (!wrap) sf.SetFormatFlags(StringFormatFlagsNoWrap);
+    sf.SetFormatFlags(flags);
     SolidBrush b(c);
     g.DrawString(s.c_str(), -1, &f, r, &sf, &b);
 }
@@ -131,6 +139,29 @@ float TextHeightWrapped(Graphics& g, const std::wstring& s, const Font& f, float
     RectF out;
     g.MeasureString(s.c_str(), -1, &f, RectF(0, 0, width, 10000), nullptr, &out);
     return out.Height;
+}
+
+// The font for the interface language: Segoe UI has no Chinese, Japanese, Korean, Thai or Indic letters.
+const wchar_t* UiFont()
+{
+    static const wchar_t* name = nullptr;
+    if (!name) {
+        const wchar_t* want = CurrentLanguage().font;
+        name = L"Segoe UI";
+        if (want) {
+            FontFamily fam(want);
+            if (fam.IsAvailable()) name = want;
+        }
+    }
+    return name;
+}
+
+// width of the widest mode name, so the mode buttons fit every language
+float ModeTextWidth(Graphics& g, const Font& f)
+{
+    float w = 0;
+    for (int k = 0; k < MODE_COUNT; k++) w = std::max(w, TextWidth(g, S().mode[k], f));
+    return w;
 }
 
 // Volume bar in the style of MPC-HC's toolbar volume control: dark track, filled part, frame, "NN%".
@@ -265,7 +296,7 @@ void PopupLayout(Session& s, const RECT& vr)
 
     Bitmap tmp(1, 1, PixelFormat32bppPARGB);
     Graphics g(&tmp);
-    FontFamily fam(L"Segoe UI");
+    FontFamily fam(UiFont());
     Font f(&fam, std::round(13 * sc), FontStyleRegular, UnitPixel);
     float labelW = 0;
     for (auto& t : s.tracks) labelW = std::max(labelW, TextWidth(g, t.name, f));
@@ -315,7 +346,7 @@ void PopupRender()
         g.Clear(Color(1, 0, 0, 0));   // practically invisible, but still catches the mouse
         g.SetSmoothingMode(SmoothingModeAntiAlias);
         g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
-        FontFamily fam(L"Segoe UI");
+        FontFamily fam(UiFont());
         const float em = std::round(13 * P.scale);
         Font f(&fam, em, FontStyleRegular, UnitPixel);
         for (int i = 0; i < (int)P.rows.size() && i < s.TrackCount(); i++) {
@@ -592,7 +623,7 @@ float SettingsPaint(Graphics& g, float width, bool draw)
 {
     const float s = W.scale;
     const Theme t = CurrentTheme();
-    FontFamily fam(L"Segoe UI");
+    FontFamily fam(UiFont());
     Font fTitle(&fam, std::round(15 * s), FontStyleBold, UnitPixel);
     Font fBody(&fam, std::round(13 * s), FontStyleRegular, UnitPixel);
     Font fSmall(&fam, std::round(12 * s), FontStyleRegular, UnitPixel);
@@ -614,7 +645,8 @@ float SettingsPaint(Graphics& g, float width, bool draw)
 
     if (ses) {
         section(S().sectionMode);
-        Segments(g, RectF(x0, y, std::min(w, std::round(480 * s)), std::round(30 * s)), ses->mode.load(), fBody, t, H_MODE, -1);
+        const float modeW = std::min(w, std::max(std::round(480 * s), 3 * std::ceil(ModeTextWidth(g, fBody) + 28 * s)));
+        Segments(g, RectF(x0, y, modeW, std::round(30 * s)), ses->mode.load(), fBody, t, H_MODE, -1);
         if (!draw) { /* hits were still recorded */ }
         y += std::round(44 * s);
 
@@ -659,7 +691,8 @@ float SettingsPaint(Graphics& g, float width, bool draw)
         if (draw) Text(g, S().noFolders, fBody, RectF(x0, y, w, std::round(22 * s)), t.text2);
         y += std::round(28 * s);
     }
-    const float segW = std::round(300 * s), rowH = std::round(30 * s), xBtn = std::round(28 * s);
+    const float segW = std::min(std::round(w * 0.72f), std::max(std::round(300 * s), 3 * std::ceil(ModeTextWidth(g, fSmall) + 16 * s)));
+    const float rowH = std::round(30 * s), xBtn = std::round(28 * s);
     for (int i = 0; i < (int)W.rules.size(); i++) {
         const float pathW = w - segW - xBtn - std::round(16 * s);
         if (draw) Text(g, W.rules[i].path, fBody, RectF(x0, y, pathW, rowH), t.text, StringAlignmentNear, StringTrimmingEllipsisPath);
@@ -675,16 +708,24 @@ float SettingsPaint(Graphics& g, float width, bool draw)
         y += rowH + std::round(6 * s);
     }
     y += std::round(4 * s);
-    RectF add(x0, y, std::round(180 * s), std::round(30 * s));
+    RectF add(x0, y, std::max(std::round(180 * s), std::ceil(TextWidth(g, S().addFolder, fBody) + 36 * s)), std::round(30 * s));
     int ha = (int)W.hits.size();
     W.hits.push_back({ add, H_ADD, 0, 0 });
+    // the drop hint goes next to the button, or under it when it is too long for that
+    const float hintX = add.X + add.Width + std::round(12 * s), hintW = x0 + w - hintX;
+    const bool hintBeside = TextWidth(g, S().dropHint, fSmall) + 8 * s <= hintW;
     if (draw) {
         SolidBrush b(W.hot == ha ? t.accentHot : t.accent);
         g.FillRectangle(&b, add);
         Text(g, S().addFolder, fBody, add, t.text, StringAlignmentCenter);
-        Text(g, S().dropHint, fSmall, RectF(add.X + add.Width + std::round(12 * s), y, w - add.Width - std::round(12 * s), add.Height), t.text2);
+        if (hintBeside) Text(g, S().dropHint, fSmall, RectF(hintX, y, hintW, add.Height), t.text2);
     }
     y += add.Height + std::round(14 * s);
+    if (!hintBeside) {
+        const float dh = TextHeightWrapped(g, S().dropHint, fSmall, w);
+        if (draw) Text(g, S().dropHint, fSmall, RectF(x0, y - std::round(6 * s), w, dh + 4), t.text2, StringAlignmentNear, StringTrimmingNone, true);
+        y += dh + std::round(4 * s);
+    }
     float hintH = TextHeightWrapped(g, S().foldersHint, fSmall, w);
     if (draw) Text(g, S().foldersHint, fSmall, RectF(x0, y, w, hintH + 4), t.text2, StringAlignmentNear, StringTrimmingNone, true);
     y += hintH + std::round(16 * s);
