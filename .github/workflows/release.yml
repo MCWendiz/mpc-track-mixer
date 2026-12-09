@@ -1,0 +1,37 @@
+# Pushing a tag such as v1.0.0 builds both filters, the setup and the zip, and publishes them as a GitHub release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check the version
+        shell: pwsh
+        run: |
+          $ver = ([regex]'TM_SETUP_VERSION L"([^"]+)"').Match((Get-Content setup/setup.h -Raw)).Groups[1].Value
+          if ("v$ver" -ne $env:GITHUB_REF_NAME) { throw "tag $env:GITHUB_REF_NAME does not match setup/setup.h version $ver" }
+
+      - name: Build
+        shell: pwsh
+        run: ./make-release.ps1
+
+      - name: Publish
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = Get-Content .github/release-notes.md -Raw
+          $notes += "`n**SHA-256**`n``````"
+          foreach ($f in Get-ChildItem dist) { $notes += "`n$((Get-FileHash $f.FullName).Hash.ToLower())  $($f.Name)" }
+          $notes += "`n``````"
+          $notes | Set-Content notes.md -Encoding utf8
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist).FullName --title "MPC Track Mixer $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file notes.md

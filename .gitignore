@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.aps
+*.user
+.vs/
+__pycache__/
+*.log
+*.wav

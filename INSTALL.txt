@@ -1,0 +1,40 @@
+﻿MPC Track Mixer — установка вручную
+====================================
+
+Вариант 1, скриптом
+  Закройте MPC-HC и запустите install.cmd.
+  Скрипт скопирует фильтр в %LOCALAPPDATA%\MPC Track Mixer и добавит его
+  во внешние фильтры MPC-HC. Удаление: uninstall.cmd.
+
+Вариант 2, полностью руками
+  1. Положите x64\TrackMixer.ax в любую постоянную папку
+     (для 32-битного MPC-HC берите x86\TrackMixer.ax).
+  2. MPC-HC: Вид → Настройки → Внешние фильтры → Добавить фильтр… → Обзор…
+     и выберите этот TrackMixer.ax.
+  3. Отметьте у Track Mixer «Предпочитать» и нажмите OK.
+  4. Откройте видео с несколькими дорожками:
+     Воспроизведение → Фильтры → Track Mixer → «Смешивать все».
+
+Удаление вручную: уберите Track Mixer во «Внешних фильтрах» и удалите файл.
+Настройки плагина лежат в реестре: HKCU\Software\MPC Track Mixer.
+
+
+MPC Track Mixer — manual install
+================================
+
+Option 1, script
+  Close MPC-HC and run install.cmd. It copies the filter to
+  %LOCALAPPDATA%\MPC Track Mixer and adds it to MPC-HC's External Filters.
+  To remove it: uninstall.cmd.
+
+Option 2, by hand
+  1. Put x64\TrackMixer.ax in a folder it can stay in
+     (x86\TrackMixer.ax for 32-bit MPC-HC).
+  2. MPC-HC: View → Options → External Filters → Add Filter… → Browse…
+     and pick that TrackMixer.ax.
+  3. Set Track Mixer to "Prefer" and press OK.
+  4. Open a video with several audio tracks:
+     Play → Filters → Track Mixer → "Mix all".
+
+To remove: delete the entry under External Filters and the file.
+Settings live in the registry: HKCU\Software\MPC Track Mixer.
